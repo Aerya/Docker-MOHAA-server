@@ -4,7 +4,7 @@ set -eu
 name=mohaa-test
 trap 'docker logs "$name"; docker rm -fv "$name"' EXIT
 wait_server() {
-    for i in $(seq 1 20); do
+    for _attempt in $(seq 1 20); do
         if docker exec "$name" python3 /usr/local/lib/mohaa-healthcheck.py; then
             return 0
         fi
@@ -20,7 +20,7 @@ test "$(docker exec "$name" id -u)" = 10001
 docker exec "$name" test -s /config/server.cfg
 # Check that a live overlay is copied, links ignored, and config never replaced.
 docker exec "$name" sh -c 'echo "// persistence-marker" >> /config/server.cfg; echo OVERRIDE > /stuff/main/server.cfg; echo overlay-marker > /stuff/main/smoke-marker.txt; ln -s /etc/passwd /stuff/main/unsafe-link'
-for i in $(seq 1 10); do
+for _attempt in $(seq 1 10); do
     if docker exec "$name" test -f /app/main/smoke-marker.txt; then break; fi
     sleep 1
 done
