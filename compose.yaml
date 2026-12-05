@@ -1,0 +1,20 @@
+services:
+  mohaa:
+    image: ghcr.io/aerya/mohaa-server:latest
+    container_name: mohaa
+    restart: unless-stopped
+    init: false # tini is provided by the image
+    ports:
+      - "12203:12203/udp"
+      - "12300:12300/udp"
+    environment:
+      TZ: Europe/Paris
+      STUFF_SYNC_INTERVAL: "60"
+    volumes:
+      - ./config:/config
+      - ./stuff:/stuff:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
