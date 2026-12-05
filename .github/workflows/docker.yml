@@ -1,0 +1,74 @@
+name: Vérifier et publier le serveur Docker AMD64
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Vérifier les scripts
+        run: |
+          shellcheck startup.sh
+          sh -n startup.sh
+          docker compose config --quiet
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: mohaa:test
+          pull: true
+      - name: Vérifier un véritable démarrage et la réponse UDP
+        run: |
+          docker run -d --name mohaa-test --cap-drop ALL --security-opt no-new-privileges:true mohaa:test
+          trap 'docker logs mohaa-test; docker rm -fv mohaa-test' EXIT
+          for i in $(seq 1 30); do
+            if docker exec mohaa-test python3 /usr/local/lib/mohaa-healthcheck.py; then
+              test "$(docker exec mohaa-test id -u)" = 10001
+              docker exec mohaa-test test -s /config/server.cfg
+              docker stop --time 15 mohaa-test
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/aerya/mohaa-server
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+            type=semver,pattern={{version}}
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        if: github.event_name != 'pull_request'
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
