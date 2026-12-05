@@ -24,7 +24,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Vérifier les scripts
         run: |
-          shellcheck startup.sh
+          shellcheck startup.sh tests/smoke.sh
           sh -n startup.sh
           docker compose config --quiet
       - uses: docker/build-push-action@v6
@@ -35,20 +35,7 @@ jobs:
           tags: mohaa:test
           pull: true
       - name: Vérifier un véritable démarrage et la réponse UDP
-        run: |
-          docker run -d --name mohaa-test --cap-drop ALL --security-opt no-new-privileges:true mohaa:test
-          trap 'docker logs mohaa-test; docker rm -fv mohaa-test' EXIT
-          for i in $(seq 1 30); do
-            if docker exec mohaa-test python3 /usr/local/lib/mohaa-healthcheck.py; then
-              test "$(docker exec mohaa-test id -u)" = 10001
-              docker exec mohaa-test test -s /config/server.cfg
-              docker stop --time 15 mohaa-test
-              exit 0
-            fi
-            test "$(docker inspect --format='{{.State.Running}}' mohaa-test)" = true
-            sleep 2
-          done
-          exit 1
+        run: sh tests/smoke.sh
       - uses: docker/metadata-action@v5
         id: meta
         with:

@@ -33,6 +33,6 @@ L’hôte doit être **AMD64** avec support des exécutables Linux i386. Le mote
 docker buildx build --platform linux/amd64 --load -t mohaa:test .
 ```
 
-Le workflow GitHub Actions construit l’image, lance le serveur sans capacités Linux, vérifie une véritable réponse UDP `getstatus`, l’utilisateur et la création de configuration, puis publie sur GHCR. Une PR effectue la validation sans publication. La branche principale publie `latest` et un tag de commit ; un tag Git `vX.Y.Z` publie également la version. Les reconstructions hebdomadaires mettent à jour le système, pas le moteur Reborn historique.
+Le workflow GitHub Actions construit l’image, lance le serveur sans capacités Linux, vérifie une véritable réponse UDP MOHAA `getstatus` (préfixe `FF FF FF FF 02`), l’utilisateur, la persistance de configuration après redémarrage et la copie des mods sans écrasement de configuration, puis publie sur GHCR. Une PR effectue la validation sans publication. La branche principale publie `latest` et un tag de commit ; un tag Git `vX.Y.Z` publie également la version. Les reconstructions hebdomadaires mettent à jour le système, pas le moteur Reborn historique.
 
 Ancien article : [Serveur MOHAA Reborn en Docker](https://upandclear.org/2021/11/01/serveur-mohaa-reborn-en-docker/).
