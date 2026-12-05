@@ -6,7 +6,7 @@ ARG TARGETARCH
 RUN test "$TARGETARCH" = amd64 \
     && dpkg --add-architecture i386 \
     && apt-get update \
-    && apt-get install -y --no-install-recommends libstdc++5:i386 ca-certificates rsync tini python3-minimal \
+    && apt-get install -y --no-install-recommends libstdc++5:i386 ca-certificates rsync tini python3 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 mohaa \
     && useradd --uid 10001 --gid mohaa --home-dir /app --no-create-home mohaa
@@ -15,6 +15,8 @@ COPY --from=legacy /app/ /app/
 RUN find /app -type f \( -name '._*' -o -name '.DS_Store' -o -name '.wh.*' \) -delete \
     && rm -rf /app/.mohaa \
     && rm -f /app/startup.sh /app/init.sh /app/main/server.cfg /app/main/server.cfg_orig \
+    && : > /app/main/admins.ini \
+    && : > /app/main/protectednamefilter.cfg \
     && mkdir -p /config /stuff/main /defaults \
     && find /app -type d -exec chmod 0755 {} + \
     && find /app -type f -exec chmod 0644 {} + \
