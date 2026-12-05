@@ -24,4 +24,5 @@ if [ "$interval" -gt 0 ]; then
         done
     ) &
 fi
+export LD_PRELOAD=/usr/local/lib/mohaa-net-i386.so
 exec /app/mohaa_lnxded +set dedicated 1 +set net_ip 0.0.0.0 +set net_port 12203 +set sv_punkbuster 0 +exec server.cfg "$@"

@@ -2,7 +2,7 @@
 
 Serveur **Medal of Honor: Allied Assault — Reborn 1.12**, avec image Docker **AMD64 (x86-64)** publiée sur `ghcr.io/aerya/mohaa-server:latest`.
 
-Cette version conserve Reborn et les fichiers du serveur historique, mais reconstruit leur environnement sur Debian 12 Bookworm, avec les bibliothèques i386 nécessaires. Elle ajoute un utilisateur sans privilèges (`10001:10001`), un contrôle de santé UDP, une configuration persistante, un arrêt transmis au serveur et une publication hebdomadaire pour renouveler les paquets système. La tâche cron et les permissions `777` ont été retirées.
+Cette version conserve Reborn et les fichiers du serveur historique, mais reconstruit leur environnement sur Debian 12 Bookworm, avec les bibliothèques i386 nécessaires. Elle ajoute un utilisateur sans privilèges (`10001:10001`), un contrôle de santé UDP, une configuration persistante, un arrêt transmis au serveur et une publication hebdomadaire pour renouveler les paquets système. La tâche cron et les permissions `777` ont été retirées. Une bibliothèque de compatibilité i386 redirige les anciens appels réseau Reborn vers les appels système directs modernes : le profil seccomp standard de Docker reste actif, sans mode privilégié ni désactivation des protections.
 
 Basé sur le travail de [solipsist01](https://github.com/solipsist01/) et sur [l’ancienne image Aerya](https://hub.docker.com/r/aerya/mohaa-server-volume-enabled). Les fichiers historiques sont extraits de cette image, figée par digest dans le Dockerfile ; son ancien système Debian ne fait pas partie de l’image finale. Aucun téléchargement de binaire n’a lieu au démarrage.
 

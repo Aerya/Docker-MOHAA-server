@@ -1,6 +1,13 @@
 # syntax=docker/dockerfile:1
 # Historical game files, pinned independently from the maintained runtime below.
 FROM aerya/mohaa-server-volume-enabled@sha256:8cf51943aeac17f17dada76e68e8b1e3d45dc002988420fce9236faef86e1b72 AS legacy
+FROM debian:bookworm-slim AS compatibility
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc-multilib libc6-dev-i386 \
+    && rm -rf /var/lib/apt/lists/*
+COPY net-i386.c /tmp/net-i386.c
+RUN gcc -m32 -shared -fPIC -O2 -Wall -Wextra -Werror \
+    -Wl,-z,relro,-z,now -o /tmp/mohaa-net-i386.so /tmp/net-i386.c
 FROM debian:bookworm-slim
 ARG TARGETARCH
 RUN test "$TARGETARCH" = amd64 \
@@ -22,6 +29,7 @@ RUN find /app -type f \( -name '._*' -o -name '.DS_Store' -o -name '.wh.*' \) -d
     && find /app -type f -exec chmod 0644 {} + \
     && chmod 0755 /app/mohaa_lnxded \
     && chown -R mohaa:mohaa /app /config /stuff
+COPY --from=compatibility /tmp/mohaa-net-i386.so /usr/local/lib/mohaa-net-i386.so
 COPY server.cfg /defaults/server.cfg
 COPY --chmod=0755 startup.sh /usr/local/bin/mohaa-start
 COPY healthcheck.py /usr/local/lib/mohaa-healthcheck.py

@@ -3,3 +3,4 @@
 !startup.sh
 !server.cfg
 !healthcheck.py
+!net-i386.c

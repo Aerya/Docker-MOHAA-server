@@ -45,6 +45,7 @@ jobs:
               docker stop --time 15 mohaa-test
               exit 0
             fi
+            test "$(docker inspect --format='{{.State.Running}}' mohaa-test)" = true
             sleep 2
           done
           exit 1
